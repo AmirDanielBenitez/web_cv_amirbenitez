@@ -7,6 +7,7 @@ class ContactData(SingletonModel):
     phone_number = models.CharField(max_length=13)
     linkedin = models.URLField(max_length=200)
     whatsapp_url = models.URLField(max_length=200) 
+    github = models.URLField(max_length=200, blank=True)
     
     def __str__(self):
         return f"Contact Data"

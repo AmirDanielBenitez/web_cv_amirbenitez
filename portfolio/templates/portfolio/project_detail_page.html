@@ -1,108 +1,33 @@
-{% extends "core/base.html" %} {% load static %} {% block extra_css %}
-<link rel="stylesheet" href="{% static 'portfolio/styles.css' %}" />
-{% endblock %} {% block content %}
-<div>
-  <div class="my-projects-pp">
-    <h1 class="highlight-color">{{project.name}}</h1>
-    <div class="project-item-pp">
-      <img
-        class="project-picture-pp"
-        src="{{project.thumbnail.url}}"
-        alt="{{project.name}}"
-      />
-      <div class="project-content-pp">
-        <div class="my-skills-pp separator">
-          {% for skill in project.skills.all %}
-          <div class="skill-item-pp">
-            <img
-              class="skill-picture"
-              src="{{skill.logo.url}}"
-              alt="{{skill.skill}}"
-            />
-            <h3>{{skill.skill}}</h3>
-          </div>
-          {% endfor %}
-        </div>
-        <div>{{project.description | safe}}</div>
-        <div class="button-container separator-margin">
-          {% if project.code_url %}
-          <a href="{{ project.code_url }}" class="btn btn-github">
-            <i class="fab fa-github"></i> GitHub
-          </a>
-          {% endif %}
-          {% if project.google_play_url %}
-          <a href="{{ project.google_play_url }}" class="btn btn-google-play">
-            <i class="fab fa-google-play"></i> Google Play
-          </a>
-          {% endif %} {% if project.appstore_url %}
-          <a href="{{ project.appstore_url }}" class="btn btn-app-store">
-            <i class="fab fa-apple"></i> App Store
-          </a>
-          {% endif %} {% if project.project_url %}
-          <a href="{{ project.project_url }}" class="btn btn-website">
-            <i class="fas fa-globe"></i> Website
-          </a>
-          {% endif %}
-        </div>
-      </div>
+{% extends "core/base.html" %}
+{% load i18n images %}
+
+{% block title %}{{ project.name }} | {{ personal_data }}{% endblock %}
+{% block og_title %}{{ project.name }} | {{ personal_data }}{% endblock %}
+{% block description %}{{ project.short_description }}{% endblock %}
+{% block og_description %}{{ project.short_description }}{% endblock %}
+
+{% block content %}
+<article class="wrap page">
+  <h1 class="page-title">{{ project.name }}</h1>
+  <p class="lead">{{ project.short_description }}</p>
+  {% include "portfolio/includes/project_tech.html" %}
+  <div class="links">{% include "portfolio/includes/project_links.html" %}</div>
+  {% if project.description %}<div class="rich">{{ project.description|safe }}</div>{% endif %}
+
+  {% for content in project.project_contents.all %}
+  <section class="content">
+    <div>
+      <h2>{{ content.title }}</h2>
+      <div class="rich">{{ content.description|safe }}</div>
     </div>
-    </div>
-    <div class= "project-contents">
-      <h1 class="center">Project content</h1>
-      {% for content in project_content %}
-        <div class="project-content">
-          <h2 class="highlight-color">{{content.title}}</h2>
-          <div class="content-item-pp">
-            <section class="slider-wrapper">
-              <button class="slide-arrow" id="slide-arrow-prev">&#8249;</button>
-              <div class="slides-container" id="slides-container">
-                {% for image in content.images.all %}
-                <div class="slide">
-                  <img class="project-picture-slider-pp" src="{{ image.image.url }}" alt="{{ content.title }}">
-                </div>
-                {% endfor %}
-              </div>
-              <button class="slide-arrow" id="slide-arrow-next">&#8250;</button>
-            </section>
-              <div>{{content.description | safe}}</div>
-          </div>
-        </div>
+    {% if content.images.all %}
+    <div class="gallery" tabindex="0" role="region" aria-label="{% trans 'Screenshots' %}: {{ content.title }}">
+      {% for image in content.images.all %}
+      <img src="{{ image.image.url }}" {% image_size image.image %} alt="{{ content.title }} ({{ forloop.counter }})" loading="lazy">
       {% endfor %}
     </div>
-  </div>
-</div>
-
-
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    const contentSections = document.querySelectorAll(".slider-wrapper");
-
-    contentSections.forEach(section => {
-      const slidesContainer = section.querySelector(".slides-container");
-      const slides = section.querySelectorAll(".slide");
-      const prevButton = section.querySelector(".slide-arrow#slide-arrow-prev");
-      const nextButton = section.querySelector(".slide-arrow#slide-arrow-next");
-
-      // Check if there is only one image in this content section
-      if (slides.length <= 1) {
-        prevButton.style.display = "none";
-        nextButton.style.display = "none";
-      }
-
-      const slide = slides[0];
-
-      nextButton.addEventListener("click", () => {
-        const slideWidth = slide.clientWidth;
-        slidesContainer.scrollLeft += slideWidth;
-      });
-
-      prevButton.addEventListener("click", () => {
-        const slideWidth = slide.clientWidth;
-        slidesContainer.scrollLeft -= slideWidth;
-      });
-    });
-  });
-</script>
-{% endblock content %}
-
-
+    {% endif %}
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}

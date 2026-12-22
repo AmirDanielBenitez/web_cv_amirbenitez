@@ -1,0 +1,1 @@
+<p class="note">{% for skill in project.skills.all %}{{ skill.skill }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>

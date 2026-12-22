@@ -1,94 +1,95 @@
-{% extends "core/base.html" %} {% load static %} {% block content %}
-<div class="description-card">
-  <div class="description-left-column">
-    <h1>I'm <span class="highlight">{{name}}</span></h1>
-    <h3 class="short-description">{{  personal_data.short_description }}</h3>
-    <h3 class="highlight"> About me </h3>
-    <div class= "about-me">
-      <hr class="line-horizontal"></hr>
-      <p class="about-me-content">{{  personal_data.about_me }}</p>
-    </div>
-    <a class="rounded-line-button separator" href="mailto:{{contact_data.email}}?subject=Developer {{name}}">Contact me</a>
-  </div>
-  <div class="description-right">
-    <img
-      class="profile-picture"
-      src="{{ personal_data.profile_picture.url }}"
-      alt="Profile picture"
-    />
-    <div class="social-media">
-      <hr class="line"></hr>
-      <a href="{{contact_data.whatsapp_url}}" target="_blank" class="social-link">
-        <i class="fab fa-whatsapp"></i>
-      </a>
-      <a href="mailto:{{contact_data.email}}?subject=Developer {{name}}" target="_blank" class="social-link">
-        <i class="fas fa-envelope"></i>
-      </a>
-      <a href="{{contact_data.linkedin}}" target="_blank" class="social-link">
-        <i class="fab fa-linkedin"></i>
-      </a>
-      <hr class="line"></hr>
-    </div>
-  </div>
-</div>
-<div class="my-skills">
-  <h1 class="highlight-color"> My skills </h1>
-  <div class="my-skills-content">
-    {% for skill in skills %}
-    <div class="skill-item" main="{{skill.main_skill}}">
-      <img
-      class="skill-picture"
-      src="{{skill.logo.url}}"
-      alt="{{skill.skill}}"
-    />
-    <h3>{{skill.skill}}</h3>
-    </div>
-    {% endfor %}
-  </div>  
-</div>
-<div class="my-projects">
-  <h1 class="highlight-color"> Portfolio </h1>
-  <div class="my-projects-content">
-    {% for project in projects %}
-    <a class="a-styleless" href="/portfolio/{{project.id}}">
-      <div class="project-item">
-          <img
-          class="project-picture"
-          src="{{project.thumbnail.url}}"
-          alt="{{project.name}}"
-        />
-        <div class="project-content">
-          <h3>{{project.name}}</h3>
-          <p>{{project.short_description}}</p>
-        </div>
+{% extends "core/base.html" %}
+{% load i18n images %}
+
+{% block content %}
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <div>
+        <h1>{{ personal_data }}</h1>
+        <p class="headline">{{ personal_data.short_description }}</p>
       </div>
-    </a>
-    {% endfor %}
-  </div>  
+      <div class="summary">
+        {% for paragraph in personal_data.about_me.splitlines %}{% if paragraph.strip %}<p>{{ paragraph }}</p>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="actions">
+        {% if personal_data.cv_file %}
+        <a class="btn btn-main" href="{{ personal_data.cv_file.url }}" download>{% trans "Download CV" %}</a>
+        {% endif %}
+        <a class="btn{% if not personal_data.cv_file %} btn-main{% endif %}" href="#contact">{% trans "Contact me" %}</a>
+      </div>
+      <div class="links">
+        {% include "core/includes/contact_links.html" %}
+      </div>
+    </div>
+    {% if personal_data.profile_picture %}
+    <img class="hero-photo" src="{{ personal_data.profile_picture.url }}" {% image_size personal_data.profile_picture %} alt="{{ personal_data }}" fetchpriority="high">
+    {% endif %}
+  </div>
 </div>
-<div class="my-experiences">
-  <h1 class="highlight-color"> Experience </h1>
-  <div class="my-experiences-content">
-    {% for experience in experiences %}
-      <div class="experience-item" currently="{{ experience.current_job }}">
-        <div class="year-experience">
-          <div class="year-column">
-            <div class="year-tag">{{ experience.get_finish_date }}</div>
-            <div class="year-tag">{{ experience.get_start_date }} </div>
-          </div>
-          <div class="line-circle">
-            <div class="circle-year"></div>
-            <div class="line-year"></div>
-            <div class="circle-year"></div>
-          </div>
+
+{% if experiences %}
+<section class="wrap" id="experience">
+  <h2>{% trans "Experience" %}</h2>
+  {% for experience in experiences %}
+  <article class="job">
+    <p class="job-dates">{{ experience.period }}</p>
+    <div>
+      <h3>{% blocktrans with title=experience.job_title company=experience.company %}{{ title }} at {{ company }}{% endblocktrans %}</h3>
+      <div class="job-areas">
+        {% for area in experience.items_by_area %}
+        <div class="area-{{ area.key }}">
+          <h4>{{ area.label }}</h4>
+          <ul class="points">
+            {% for item in area.items %}<li>{{ item.text_html }}</li>
+            {% endfor %}
+          </ul>
         </div>
-        <div class="content-experience">
-            <h2>{{ experience.job_title }}</h2>
-            <h3>{{ experience.company }}</h3>
-            {{ experience.description | safe  }}
-        </div>
-      </div>  
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if projects %}
+<section class="wrap" id="projects">
+  <h2>{% trans "Projects" %}</h2>
+  {% for project in projects %}
+  {% include "portfolio/includes/project.html" %}
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if skill_categories %}
+<section class="wrap" id="skills">
+  <h2>{% trans "Skills" %}</h2>
+  <div class="matrix">
+    {% for category in skill_categories %}
+    <div class="group area-{{ category.area }}">
+      <h3>{{ category.name }}</h3>
+      <ul>
+        {% for skill in category.skills.all %}
+        <li{% if skill.in_progress %} class="wip"{% elif skill.main_skill %} class="main"{% endif %}>{{ skill.skill }}{% if skill.in_progress %} <small>{% trans "in progress" %}</small>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
     {% endfor %}
-  </div>  
-</div>
-{% endblock content %}
+  </div>
+</section>
+{% endif %}
+
+{% if education %}
+<section class="wrap" id="education">
+  <h2>{% trans "Education" %}</h2>
+  {% for item in education %}
+  <div class="edu">
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.institution }}.{% if item.status %} {{ item.status }}.{% endif %}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

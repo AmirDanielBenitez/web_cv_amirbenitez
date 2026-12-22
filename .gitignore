@@ -70,6 +70,8 @@ cover/
 
 # Translations
 *.mo
+# Traducciones compiladas del proyecto: produccion las usa sin necesitar gettext
+!/locale/**/*.mo
 
 # Django stuff:
 
@@ -175,3 +177,5 @@ cython_debug/
 #.idea/
 
 # End of https://www.toptal.com/developers/gitignore/api/django
+# Credenciales de produccion
+.env.*

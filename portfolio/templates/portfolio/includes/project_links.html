@@ -1,0 +1,5 @@
+{% load i18n %}
+{% if project.code_url %}<a href="{{ project.code_url }}" aria-label="{% trans 'Code' %}: {{ project.name }}">{% trans "Code" %}</a>{% endif %}
+{% if project.google_play_url %}<a href="{{ project.google_play_url }}" aria-label="Google Play: {{ project.name }}">Google Play</a>{% endif %}
+{% if project.appstore_url %}<a href="{{ project.appstore_url }}" aria-label="App Store: {{ project.name }}">App Store</a>{% endif %}
+{% if project.project_url %}<a href="{{ project.project_url }}" aria-label="{% trans 'Website' %}: {{ project.name }}">{% trans "Website" %}</a>{% endif %}

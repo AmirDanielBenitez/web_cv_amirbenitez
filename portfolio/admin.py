@@ -1,4 +1,5 @@
 from django.contrib import admin
+from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from .models import Project, ProjectContent, ProjectContentImage
 
 # Register your models here.
@@ -6,17 +7,18 @@ class ProjectContentImageInline(admin.TabularInline):
     model = ProjectContentImage
     extra = 1
 
-class ProjectContentInline(admin.TabularInline):
+class ProjectContentInline(TranslationTabularInline):
     model = ProjectContent
     extra = 1
     
-class ProjectAdmin(admin.ModelAdmin):
-    list_display = ('name', 'short_description')
+class ProjectAdmin(TranslationAdmin):
+    list_display = ('name', 'platform', 'order')
+    list_editable = ('order',)
     list_filter = ('platform',)
     search_fields = ('name',)
     inlines = [ProjectContentInline]
     
-class ProjectContentAdmin(admin.ModelAdmin):
+class ProjectContentAdmin(TranslationAdmin):
     list_display = ('title', 'project')
     list_filter = ('project',)
     inlines = [ProjectContentImageInline]

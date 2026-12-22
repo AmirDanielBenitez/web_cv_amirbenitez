@@ -1,0 +1,17 @@
+{% load i18n images %}
+<article class="project">
+  <div class="shots shots-{{ project.platform }}">
+    {% for shot in project.screenshots %}
+    <img src="{{ shot.image.url }}" {% image_size shot.image %} alt="{{ shot.alt }}" loading="lazy">
+    {% endfor %}
+  </div>
+  <div>
+    <h3>{{ project.name }}</h3>
+    <p>{{ project.short_description }}</p>
+    {% include "portfolio/includes/project_tech.html" %}
+    <div class="links">
+      {% if project.description %}<a href="{% url 'project-detail-page' project.id %}" aria-label="{% trans 'View project' %}: {{ project.name }}">{% trans "View project" %}</a>{% endif %}
+      {% include "portfolio/includes/project_links.html" %}
+    </div>
+  </div>
+</article>

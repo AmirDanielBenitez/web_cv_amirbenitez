@@ -1,56 +1,14 @@
-{% extends "core/base.html" %} {% load static %} {% block extra_css %}
-<link rel="stylesheet" href="{% static 'portfolio/styles.css' %}" />
-{% endblock %} {% block content %}
-<div>
-  <div class="my-projects-pp">
-    <h1 class="highlight-color">Portfolio</h1>
-    {% for project in projects %}
-    <div class="project-item-pp">
-      <img
-        class="project-picture-pp"
-        src="{{project.thumbnail.url}}"
-        alt="{{project.name}}"
-      />
-      <div class="project-content-pp">
-        <h1 class="separator">{{project.name}}</h1>
-        <div class="my-skills-pp separator">
-          {% for skill in project.skills.all %}
-          <div class="skill-item-pp">
-            <img
-              class="skill-picture"
-              src="{{skill.logo.url}}"
-              alt="{{skill.skill}}"
-            />
-            <h3>{{skill.skill}}</h3>
-          </div>
-          {% endfor %}
-        </div>
-        <div>{{project.description | safe}}</div>
-        <div class="button-container separator-margin">
-          {% if project.code_url %}
-          <a href="{{ project.code_url }}" class="btn btn-github">
-            <i class="fab fa-github"></i> GitHub
-          </a>
-          {% endif %} {% if project.google_play_url %}
-          <a href="{{ project.google_play_url }}" class="btn btn-google-play">
-            <i class="fab fa-google-play"></i> Google Play
-          </a>
-          {% endif %} {% if project.appstore_url %}
-          <a href="{{ project.appstore_url }}" class="btn btn-app-store">
-            <i class="fab fa-apple"></i> App Store
-          </a>
-          {% endif %} {% if project.project_url %}
-          <a href="{{ project.project_url }}" class="btn btn-website">
-            <i class="fas fa-globe"></i> Website
-          </a>
-          {% endif %}
-        </div>
-        <a class="rounded-line-button separator" href="{{project.id}}"
-          >See More</a
-        >
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endblock content %}
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Projects" %} | {{ personal_data }}{% endblock %}
+{% block og_title %}{% trans "Projects" %} | {{ personal_data }}{% endblock %}
+
+{% block content %}
+<section class="wrap page">
+  <h1 class="page-title">{% trans "Projects" %}</h1>
+  {% for project in projects %}
+  {% include "portfolio/includes/project.html" %}
+  {% endfor %}
+</section>
+{% endblock %}

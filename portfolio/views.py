@@ -1,28 +1,20 @@
-from django.shortcuts import render
-from django.views.generic.base import TemplateView
-from .models import Project
-from resume.models import Skill
+from django.views.generic import DetailView, ListView
 
-# Create your views here.
-class PorfolioPage(TemplateView):
-    template_name='portfolio/portfolio_page.html'
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        projects = Project.objects.all()
-        context["projects"] = projects
-        return context
-    
-class ProjectDetailPage(TemplateView):
-    template_name='portfolio/project_detail_page.html'
-    
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        project_id = kwargs['id']
-        project = Project.objects.get(pk=project_id)
-        project_content = project.project_contents.all()
-        context["project"] = project
-        context["project_content"] = project_content
-        return context
-    
-    
+from .models import Project
+
+
+class PorfolioPage(ListView):
+    template_name = 'portfolio/portfolio_page.html'
+    context_object_name = 'projects'
+
+    def get_queryset(self):
+        return Project.objects.for_display()
+
+
+class ProjectDetailPage(DetailView):
+    template_name = 'portfolio/project_detail_page.html'
+    context_object_name = 'project'
+    pk_url_kwarg = 'id'
+
+    def get_queryset(self):
+        return Project.objects.for_display()

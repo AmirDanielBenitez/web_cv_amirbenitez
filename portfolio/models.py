@@ -3,6 +3,10 @@ from ckeditor.fields import RichTextField
 from resume.models import Skill
 
 # Create your models here.
+class ProjectQuerySet(models.QuerySet):
+    def for_display(self):
+        return self.order_by('order', 'id').prefetch_related('skills', 'project_contents__images')
+
 class Project (models.Model):
     WEB = 'web'
     APP = 'app'
@@ -22,8 +26,24 @@ class Project (models.Model):
     google_play_url = models.URLField(max_length=200, null=True, blank=True)
     appstore_url = models.URLField(max_length=200, null=True, blank=True)
     
+    order = models.PositiveSmallIntegerField(default=0)
+
+    objects = ProjectQuerySet.as_manager()
+
     def __str__(self):
         return self.name
+
+    def screenshots(self):
+        """Miniatura y, en las apps, dos capturas mas para completar la fila."""
+        shots = [{'image': self.thumbnail, 'alt': self.name}] if self.thumbnail else []
+        if self.platform == self.APP:
+            images = [
+                {'image': image.image, 'alt': content.title}
+                for content in self.project_contents.all()
+                for image in content.images.all()
+            ]
+            shots += images[:2]
+        return shots
     
 class ProjectContent(models.Model):
     project = models.ForeignKey(Project, related_name='project_contents', on_delete=models.CASCADE)

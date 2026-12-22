@@ -1,25 +1,56 @@
-{% load static %}
+{% load static i18n language_links %}{% get_current_language as CURRENT_LANGUAGE %}{% get_available_languages as AVAILABLE_LANGUAGES %}{% url 'home-page' as home %}<!DOCTYPE html>
+<html lang="{{ CURRENT_LANGUAGE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ personal_data }} | {{ personal_data.short_description }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ personal_data.about_me|truncatechars:155 }}{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% for code, name in AVAILABLE_LANGUAGES %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ request.scheme }}://{{ request.get_host }}{% language_url code %}">
+  {% endfor %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}{{ personal_data }} | {{ personal_data.short_description }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ personal_data.about_me|truncatechars:155 }}{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:locale" content="{{ CURRENT_LANGUAGE }}">
+  {% if personal_data.profile_picture %}<meta property="og:image" content="{% absolute_url personal_data.profile_picture.url %}">{% endif %}
+  <meta name="theme-color" content="#1B181C">
+  <link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'core/fonts/source-sans-3.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+</head>
+<body>
+<a class="skip" href="#content">{% trans "Skip to content" %}</a>
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Amir Benitez CV</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    />
-    <link rel="stylesheet" href={% static "core/styles.css" %}> 
-    {% block extra_css %}{% endblock %}
-  </head>
-  <body>
-    <div class="navbar">
-      <a href="/">About Me</a>
-      <a href="/portfolio">Portfolio</a>
-    </div>
+<header class="wrap bar">
+  <a class="brand" href="{{ home }}">{{ personal_data }}</a>
+  <nav aria-label="{% trans 'Sections' %}">
+    <a href="{{ home }}#experience">{% trans "Experience" %}</a>
+    <a href="{{ home }}#projects">{% trans "Projects" %}</a>
+    <a href="{{ home }}#skills">{% trans "Skills" %}</a>
+    <a href="#contact">{% trans "Contact" %}</a>
+  </nav>
+  <div class="lang">
+    {% for code, name in AVAILABLE_LANGUAGES %}
+    <a href="{% language_url code %}" hreflang="{{ code }}" lang="{{ code }}" title="{{ name }}"{% if code == CURRENT_LANGUAGE %} aria-current="true"{% endif %}>{{ code|upper }}</a>
+    {% endfor %}
+  </div>
+</header>
 
-    {% block content %} {% endblock content %}
+<main id="content">
+{% block content %}{% endblock %}
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>{% trans "Let's talk" %}</h2>
+    {% if contact_data.email %}<a class="mail" href="mailto:{{ contact_data.email }}">{{ contact_data.email }}</a>{% endif %}
+    <div class="links">
+      {% include "core/includes/contact_links.html" %}
+      {% if personal_data.cv_file %}<a href="{{ personal_data.cv_file.url }}" download>{% trans "Download CV" %}</a>{% endif %}
     </div>
-  </body>
+  </div>
+</footer>
+</body>
 </html>

@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: web_cv_amirbenitez\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Skip to content"
+msgstr "Ir al contenido"
+
+msgid "Sections"
+msgstr "Secciones"
+
+msgid "Experience"
+msgstr "Experiencia"
+
+msgid "Projects"
+msgstr "Proyectos"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "Let's talk"
+msgstr "¿Hablamos?"
+
+msgid "Download CV"
+msgstr "Descargar CV"
+
+msgid "Contact me"
+msgstr "Contactar"
+
+#, python-format
+msgid "%(title)s at %(company)s"
+msgstr "%(title)s en %(company)s"
+
+msgid "in progress"
+msgstr "en curso"
+
+msgid "Education"
+msgstr "Educación"
+
+msgid "View project"
+msgstr "Ver el proyecto"
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Website"
+msgstr "Sitio web"
+
+msgid "Screenshots"
+msgstr "Capturas"
+
+msgid "today"
+msgstr "hoy"
+
+msgid "Data"
+msgstr "Datos"
+
+msgid "Mobile"
+msgstr "Mobile"
+
+msgid "Backend and web"
+msgstr "Backend y web"
+
+msgid "Tools"
+msgstr "Herramientas"

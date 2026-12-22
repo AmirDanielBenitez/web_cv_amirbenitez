@@ -1,25 +1,20 @@
 #!/bin/sh
+set -e
 
-self.stdout.write('Waiting for database...')
-db_conn = False
-
-while not db_conn:
-    try:
-        c = connection.cursor()
-        c.execute('SELECT 1')
-        db_conn = True
-    except OperationalError:
-        self.stdout.write('Database unavailable, waiting 1 second...')
-        sleep(1)
-
-self.stdout.write(self.style.SUCCESS('Database available!'))
-
-echo 'Running collecstatic...'
-echo "Recolectando archivos estáticos..."
-python manage.py collectstatic --no-input
+echo 'Waiting for database...'
+tries=0
+until python manage.py check --database default >/dev/null 2>&1; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 30 ]; then
+        # Sin ocultar la salida, para ver el error real en los logs
+        python manage.py check --database default
+        exit 1
+    fi
+    sleep 1
+done
 
 echo 'Applying migrations...'
-python manage.py migrate
+python manage.py migrate --noinput
 
 echo 'Running server...'
-exec gunicorn --bind 0.0.0.0:$PORT web_cv_amirbenitez.wsgi:application
+exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 4 web_cv_amirbenitez.wsgi:application
